@@ -9,8 +9,6 @@ from frappe.website.utils import clear_cache
 # Users with any of these roles get a product-title link to the Website Item desk form.
 DESK_EDITOR_ROLES = ("Kersten Administrator", "Website Manager", "System Manager")
 
-PLACEHOLDER_IMAGE = "/private/files/webstore_placeholder.png"
-
 # Human readable titles used for each section
 # Indetifier is used as section HTML ID
 # "IDENTIFIER": "HUMAN READABLE TITLE"
@@ -73,6 +71,7 @@ class WebsiteItem(_WebsiteGenerator):
 
 			context.SECTION_TITLES = SECTION_TITLES
 			context.SECTION_INTROS = SECTION_INTROS
+			context.gallery_placeholder_image = gallery_placeholder_image()
 			# Map sections to field names in ERPNext and filter unpublished products
 			context.related_items_by_groups = {}
 			self.filter_website_items(context.related_items_by_groups, "Consumables", self.custom_comsumables)
@@ -224,6 +223,15 @@ class WebsiteItem(_WebsiteGenerator):
 	def on_update(self):
 		invalidate_cache_for_web_item(self)
 		self.update_template_item()
+
+
+def gallery_placeholder_image():
+	"""Public fallback image from Chevereto Settings, or an empty string."""
+	if not frappe.db.exists("DocType", "Chevereto Settings"):
+		return ""
+	if not frappe.get_meta("Chevereto Settings").get_field("gallery_placeholder_image"):
+		return ""
+	return (frappe.db.get_single_value("Chevereto Settings", "gallery_placeholder_image") or "").strip()
 
 
 def desk_route_for_editor(name):

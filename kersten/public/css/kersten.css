@@ -7,6 +7,22 @@
     padding-bottom: 20px;
 }
 
+/*
+ * Mobile hamburger (lucide #icon-menu is stroke-based paths).
+ * Winning theme/website rule on navbar-light:
+ *   .navbar-light .navbar-toggler .icon { stroke: none }
+ * That was fine for filled espresso icons; lucide needs stroke restored.
+ */
+.navbar-light .navbar-toggler .icon,
+.navbar-light .navbar-toggler .es-icon,
+.navbar .navbar-toggler .icon {
+    stroke: currentColor !important;
+    stroke-width: 1.5px !important;
+    fill: none !important;
+    --icon-stroke: currentColor;
+    color: rgba(0, 0, 0, 0.7);
+}
+
 :root {
     --green-info: #38A160;
     --product-bg-color: white;

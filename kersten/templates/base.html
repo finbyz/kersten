@@ -214,6 +214,19 @@
 	{% endblock -%}
 
 	{%- block style %}
+	{# Menu stroke after website_theme CSS; lucide #icon-menu is stroke-based.
+	   Theme rule .navbar-light .navbar-toggler .icon { stroke: none } hides it. #}
+	<style>
+		.navbar-light .navbar-toggler .icon,
+		.navbar-light .navbar-toggler .es-icon,
+		.navbar .navbar-toggler .icon {
+			stroke: currentColor !important;
+			stroke-width: 1.5px !important;
+			fill: none !important;
+			--icon-stroke: currentColor;
+			color: rgba(0, 0, 0, 0.7);
+		}
+	</style>
 	{% if colocated_css -%}
 	<style>
 		{{ colocated_css }}
@@ -223,6 +236,7 @@
 
 	<script>
 		window.frappe = {};
+		window._version_number = "{{ build_version }}";
 		frappe.ready_events = [];
 		frappe.ready = function (fn) {
 			frappe.ready_events.push(fn);
@@ -236,8 +250,6 @@
 <body frappe-session-status="{{ 'logged-in' if frappe.session.user != 'Guest' else 'logged-out'}}"
 	data-path="{{ path | e }}" {%- if template and template.endswith('.md') %} frappe-content-type="markdown" {%- endif
 	%} class="{{ body_class or ''}}">
-	{% include "public/icons/timeless/icons.svg" %}
-	{% include "public/icons/espresso/icons.svg" %}
 	{%- block banner -%}
 	{% include "templates/includes/banner_extension.html" ignore missing %}
 
@@ -276,6 +288,14 @@
 	add_bottom_padding=0
 	) }}
 	{%- endblock -%}
+
+	{# Load lucide + timeless + espresso via web_include_icons (async into #all-symbols).
+	   Replaces the old sync {% include %} of timeless/espresso only, which omitted lucide
+	   and broke #icon-menu / #icon-heart. #}
+	<div id="all-symbols" style="display:none"></div>
+	{%- for path in web_include_icons -%}
+	{{ include_icons(path) }}
+	{%- endfor -%}
 
 	{% block base_scripts %}
 	<!-- js should be loaded in body! -->
